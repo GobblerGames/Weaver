@@ -1,0 +1,21 @@
+site_name: Weaver
+site_description: Multi-project Discord and GitHub integration for game studios
+repo_name: GobblerGames/Weaver
+repo_url: https://github.com/GobblerGames/Weaver
+theme:
+  name: material
+nav:
+  - Home: index.md
+  - Installation:
+      - Docker: installation/docker.md
+      - Local development: installation/local.md
+  - Configuration:
+      - Environment: configuration/environment.md
+      - Projects: configuration/projects.md
+      - GitHub webhooks: configuration/github.md
+  - Discord:
+      - Commands: discord/commands.md
+      - Release prompts: discord/releases.md
+  - Reference:
+      - YAML options: reference/yaml-options.md
+      - Environment variables: reference/environment.md

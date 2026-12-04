@@ -1,0 +1,17 @@
+services:
+  weaver-bot:
+    build: .
+    container_name: weaver-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+    volumes:
+      - bot-data:/data
+      - ./config.yaml:/config/config.yaml:ro
+    environment:
+      CONFIG_PATH: /config/config.yaml
+
+volumes:
+  bot-data:

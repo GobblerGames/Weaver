@@ -1,0 +1,7 @@
+projects:
+  example-game:
+    display_name: Example Game
+    github_owner: YOUR_GITHUB_ORG
+    github_repo: example-game
+    playtester_role_id: 123456789012345678
+    release_channel_id: 123456789012345678

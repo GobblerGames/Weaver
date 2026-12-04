@@ -1,0 +1,13 @@
+name: Feature Request
+description: Suggest an improvement for Weaver
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What would you like to change?
+      description: Describe the feature and why it would be useful.
+    validations:
+      required: true
