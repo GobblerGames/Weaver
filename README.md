@@ -24,6 +24,12 @@ projects:
 docker compose up --build -d
 ```
 
+## GitHub authentication
+
+The default static-token setup is the minimal self-hosted path (one env var). To
+use a GitHub App with short-lived installation tokens instead, see
+[`docs/authentication.md`](docs/authentication.md).
+
 ## Documentation
 
 Detailed configuration, commands, webhooks, YAML options, and deployment guides are in [`docs/`](docs/).
