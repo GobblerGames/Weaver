@@ -6,12 +6,21 @@ class GitHubNotConfigured(RuntimeError):
 
 
 class GitHubClient:
-    def __init__(self, token: str, owner: str, repo: str):
+    def __init__(self, provider, owner: str, repo: str):
+        """``provider`` is a token provider from :mod:`src.auth` (a plain
+        token string is accepted for convenience and wrapped statically)."""
+        from .auth import StaticTokenProvider
+
+        if isinstance(provider, str):
+            provider = StaticTokenProvider(provider)
         self.owner = owner
         self.repo = repo
-        self.enabled = bool(token)
-        self.headers = {
-            "Authorization": f"Bearer {token}",
+        self.provider = provider
+        self.enabled = provider.enabled
+
+    async def _headers(self) -> dict:
+        return {
+            "Authorization": f"Bearer {await self.provider.token()}",
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
         }
@@ -30,7 +39,7 @@ class GitHubClient:
         async with httpx.AsyncClient(timeout=20) as client:
             response = await client.post(
                 url,
-                headers=self.headers,
+                headers=await self._headers(),
                 json={
                     "title": title,
                     "body": body,
