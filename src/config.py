@@ -19,6 +19,8 @@ class Project:
     webhook_secret: str
     webhook_path: str
     github_token_env: str
+    github_auth: str
+    github_app_env_prefix: str
     bug_labels: tuple[str, ...]
     feature_labels: tuple[str, ...]
     bug_template: str
@@ -75,6 +77,7 @@ class Settings:
     github_owner: str
     webhook_secret: str
     github_test_mode: bool
+    github_auth_mode: str
     config_path: str
     database_path: str
     webhook_host: str
@@ -114,6 +117,12 @@ def load_project_registry(path: str, defaults: dict) -> dict[str, Project]:
         if not repository:
             raise RuntimeError(f"Project '{project_id}' is missing github_repo")
 
+        github_auth = str(raw.get("github_auth", "")).lower()
+        if github_auth not in ("", "token", "app"):
+            raise ValueError(
+                f"Project '{project_id}': github_auth must be 'token' or 'app', got '{github_auth}'"
+            )
+
         projects[str(project_id)] = Project(
             id=str(project_id),
             display_name=str(raw.get("display_name", project_id)),
@@ -127,6 +136,8 @@ def load_project_registry(path: str, defaults: dict) -> dict[str, Project]:
             webhook_secret=str(raw.get("webhook_secret", defaults["webhook_secret"])),
             webhook_path=str(raw.get("webhook_path", "/")),
             github_token_env=str(raw.get("github_token_env", "GITHUB_TOKEN")),
+            github_auth=github_auth,
+            github_app_env_prefix=str(raw.get("github_app_env_prefix", "")),
             bug_labels=tuple(raw.get("bug_labels", ["bug", "playtest"])),
             feature_labels=tuple(raw.get("feature_labels", ["enhancement", "playtest"])),
             bug_template=str(raw.get("bug_template", "")),
@@ -173,6 +184,9 @@ def load_settings() -> Settings:
     github_owner = os.getenv("GITHUB_REPO_OWNER", "YourOrg")
     webhook_secret = os.getenv("GITHUB_WEBHOOK_SECRET", "")
     config_path = os.getenv("CONFIG_PATH", "./config.yaml")
+    github_auth_mode = os.getenv("GITHUB_AUTH_MODE", "token").lower()
+    if github_auth_mode not in ("token", "app"):
+        raise RuntimeError("GITHUB_AUTH_MODE must be 'token' or 'app'")
 
     projects = load_project_registry(config_path, {
         "github_owner": github_owner,
@@ -189,6 +203,7 @@ def load_settings() -> Settings:
         github_owner=github_owner,
         webhook_secret=webhook_secret,
         github_test_mode=os.getenv("GITHUB_TEST_MODE", "false").lower() in ("true", "1", "yes"),
+        github_auth_mode=github_auth_mode,
         config_path=config_path,
         database_path=os.getenv("DATABASE_PATH", "/data/weaver.db"),
         webhook_host=os.getenv("WEBHOOK_HOST", "0.0.0.0"),

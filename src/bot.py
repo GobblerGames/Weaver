@@ -1,9 +1,8 @@
-import os
-
 import discord
 import httpx
 from discord import app_commands
 
+from .auth import AuthNotConfigured, build_provider
 from .config import Project
 from .database import Database
 from .github import GitHubClient, GitHubNotConfigured
@@ -11,9 +10,7 @@ from .github import GitHubClient, GitHubNotConfigured
 
 class BugModal(discord.ui.Modal, title="Report a bug"):
     summary = discord.ui.TextInput(label="Bug summary", max_length=200)
-    description = discord.ui.TextInput(
-        label="What happened?", style=discord.TextStyle.paragraph, max_length=1000
-    )
+    description = discord.ui.TextInput(label="What happened?", style=discord.TextStyle.paragraph, max_length=1000)
     reproduction = discord.ui.TextInput(
         label="Steps to reproduce", style=discord.TextStyle.paragraph, max_length=1000,
         required=False,
@@ -45,7 +42,7 @@ class BugModal(discord.ui.Modal, title="Report a bug"):
                 list(self.project.default_assignees),
                 self.project.default_milestone,
             )
-        except (httpx.HTTPError, GitHubNotConfigured) as exc:
+        except (httpx.HTTPError, GitHubNotConfigured, AuthNotConfigured) as exc:
             await interaction.followup.send(f"Could not create the GitHub issue: {exc}", ephemeral=True)
             return
         await interaction.followup.send(f"Bug report created: {issue['html_url']}", ephemeral=True)
@@ -86,7 +83,7 @@ class FeatureModal(discord.ui.Modal, title="Request a feature"):
                 list(self.project.default_assignees),
                 self.project.default_milestone,
             )
-        except (httpx.HTTPError, GitHubNotConfigured) as exc:
+        except (httpx.HTTPError, GitHubNotConfigured, AuthNotConfigured) as exc:
             await interaction.followup.send(f"Could not create the GitHub issue: {exc}", ephemeral=True)
             return
         await interaction.followup.send(f"Feature request created: {issue['html_url']}", ephemeral=True)
@@ -151,7 +148,7 @@ class WeaverBot(discord.Client):
         self.database = database
         self.github_clients = {
             project.id: GitHubClient(
-                os.getenv(project.github_token_env, settings.github_token),
+                build_provider(project, settings),
                 project.github_owner,
                 project.github_repo,
             )
